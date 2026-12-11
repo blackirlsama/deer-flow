@@ -1629,6 +1629,36 @@ DELETE /api/threads/{thread_id}
 
 Deleting a thread also removes every user's read marker for it.
 
+### Thread Skills and MCP servers
+
+Send `capability_scope` when creating a thread with `POST /api/threads` or
+editing it with `PATCH /api/threads/{thread_id}`. Read the saved selection
+from `GET /api/threads/{thread_id}`.
+
+```json
+{
+  "capability_scope": {
+    "skills": ["research"],
+    "mcp_servers": []
+  }
+}
+```
+
+Use enabled Skill names from `GET /api/skills` and enabled MCP installation IDs
+from `GET /api/capabilities/installations/mcp?scope=all`. Each field can be
+updated independently. Omit a field in a patch to keep its current selection,
+send `null` to inherit the Agent's defaults, or send `[]` to disable that
+category for the thread. The defaults also apply to threads created before
+this setting was available. The API returns `422` for unavailable selections.
+
+A new run applies the saved selection within the Agent's configuration, the
+currently enabled catalog, and the user's permissions. Built-in tools follow
+the Agent's normal authorization. Changes apply to new turns. An approval
+resume uses the paused turn's saved selection and current authorization. If an
+older checkpoint has no saved selection, the resume uses the thread's current
+settings. Branches copy the current selection and can then edit it independently. Delegated
+subagents and batches use the effective parent selection for scoped categories.
+
 ### Thread Origin, Activity and Unread State
 
 Runs the server starts for a user (a schedule, an IM channel, a GitHub agent,
